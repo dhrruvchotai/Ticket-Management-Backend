@@ -2,13 +2,27 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { DatabaseService } from 'src/database/database.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly databaseService : DatabaseService){}
 
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  async create(createUserDto:CreateUserDto) {
+    const role_user = await this.databaseService.roles.findFirst({  
+      where:{
+       name: createUserDto.role as any
+      }   
+    });
+    const hashedPass = await bcrypt.hash(createUserDto.password,10);
+    return await this.databaseService.users.create({
+      data:{
+        name:createUserDto.name,
+        email:createUserDto.email,
+        password:hashedPass,
+        role_id:role_user?.id
+      } as any
+    });
   }
 
   async findAll() {

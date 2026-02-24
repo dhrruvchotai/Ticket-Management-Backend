@@ -12,13 +12,15 @@ import {
 import { TicketsService } from './tickets.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { UpdateTicketDto } from './dto/update-ticket.dto';
+import { Ticket } from './entities/ticket.entity';
+import { Prisma } from '@prisma/client';
 
 @Controller('tickets')
 export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}
 
   @Post()
-  create(@Body() createTicketDto: CreateTicketDto) {
+  create(@Body() createTicketDto: Prisma.TicketsCreateInput, created_by: number) {
     return this.ticketsService.create(createTicketDto);
   }
 
@@ -47,7 +49,7 @@ export class TicketsController {
   @Patch(':id/assign')
   updateAssign(
     @Param('id') id: string,
-    @Body() updateTicketDto: UpdateTicketDto,
+    @Body() updateTicketDto: Prisma.TicketsUpdateInput,
   ) {
     return this.ticketsService.update(+id, updateTicketDto);
   }
@@ -55,13 +57,14 @@ export class TicketsController {
   @Patch(':id/status')
   updateStatus(
     @Param('id') id: string,
-    @Body() updateTicketDto: UpdateTicketDto,
+    @Body() updateTicketDto: Prisma.TicketsUpdateInput,
   ) {
     return this.ticketsService.update(+id, updateTicketDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string, @Req() Req, @Res() res) {
+  remove(@Param('id') id: string) {
+    console.log("Remove Ticket Id : ========================== ",id);
     return this.ticketsService.remove(+id);
   }
 }

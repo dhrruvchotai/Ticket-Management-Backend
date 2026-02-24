@@ -7,8 +7,12 @@ import { Prisma } from '@prisma/client';
 @Injectable()
 export class TicketsService {
   constructor(private readonly databaseService: DatabaseService) {}
-  create(createTicketDto: CreateTicketDto) {
-    return 'This action adds a new ticket';
+  async create(createTicketDto: Prisma.TicketsCreateInput) {
+    return await this.databaseService.tickets.create({
+      data: {
+        ...createTicketDto
+      } as any,
+    });
   }
 
   async addComment(id: number, comment: string) {
