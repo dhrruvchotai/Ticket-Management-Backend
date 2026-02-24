@@ -7,12 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-model Roles {
-  id    Int      @id @default(autoincrement())
-  name  RoleEnum @unique
-  Users Users[]
-}
-
 model TicketComments {
   id         Int       @id @default(autoincrement())
   ticket_id  Int?
@@ -61,6 +55,12 @@ model Users {
   Tickets_Tickets_assigned_toToUsers Tickets[]          @relation("Tickets_assigned_toToUsers")
   Tickets_Tickets_created_byToUsers  Tickets[]          @relation("Tickets_created_byToUsers")
   Roles                              Roles              @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "role_id_fk")
+}
+
+model Roles {
+  id    Int      @id @default(autoincrement())
+  name  RoleEnum @unique
+  Users Users[]
 }
 
 enum PriorityEnum {
