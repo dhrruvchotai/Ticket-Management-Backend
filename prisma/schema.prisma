@@ -1,0 +1,83 @@
+generator client {
+  provider     = "prisma-client-js"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Roles {
+  id    Int      @id @default(autoincrement())
+  name  RoleEnum @unique
+  Users Users[]
+}
+
+model TicketComments {
+  id         Int       @id @default(autoincrement())
+  ticket_id  Int?
+  user_id    Int?
+  comment    String
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  Tickets    Tickets?  @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ticket_id_fk")
+  Users      Users?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "user_id_fk")
+}
+
+model TicketStatusLogs {
+  id         Int        @id @default(autoincrement())
+  ticket_id  Int?
+  old_status StatusEnum
+  new_status StatusEnum
+  changed_by Int?
+  changed_at DateTime?  @default(now()) @db.Timestamp(6)
+  Users      Users?     @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "changed_by_fk")
+  Tickets    Tickets?   @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ticket_id_fk")
+}
+
+model Tickets {
+  id                               Int                @id @default(autoincrement())
+  title                            String             @db.VarChar(255)
+  description                      String
+  status                           StatusEnum?        @default(OPEN)
+  priority                         PriorityEnum?      @default(MEDIUM)
+  created_by                       Int
+  assigned_to                      Int?
+  created_at                       DateTime?          @default(now()) @db.Timestamp(6)
+  TicketComments                   TicketComments[]
+  TicketStatusLogs                 TicketStatusLogs[]
+  Users_Tickets_assigned_toToUsers Users?             @relation("Tickets_assigned_toToUsers", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "assigned_to_fk")
+  Users_Tickets_created_byToUsers  Users              @relation("Tickets_created_byToUsers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "created_by_fk")
+}
+
+model Users {
+  id                                 Int                @id @default(autoincrement())
+  name                               String             @db.VarChar(255)
+  email                              String             @unique @db.VarChar(255)
+  password                           String             @db.VarChar(255)
+  role_id                            Int
+  created_at                         DateTime?          @default(now()) @db.Timestamp(6)
+  TicketComments                     TicketComments[]
+  TicketStatusLogs                   TicketStatusLogs[]
+  Tickets_Tickets_assigned_toToUsers Tickets[]          @relation("Tickets_assigned_toToUsers")
+  Tickets_Tickets_created_byToUsers  Tickets[]          @relation("Tickets_created_byToUsers")
+  Roles                              Roles              @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "role_id_fk")
+}
+
+enum PriorityEnum {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RoleEnum {
+  MANAGER
+  SUPPORT
+  USER
+}
+
+enum StatusEnum {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
